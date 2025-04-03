@@ -54,7 +54,17 @@ interface SetInitialStateAction {
       phaseList: string[];
       currentPhase: string;
     };
+    argus?: {
+      multi_views: string[];
+      main_camera_stream: string;
+      stream_proxy_url: string;
+    };
   };
+}
+
+interface VideoSourceState {
+  videoHash: string[];
+  videoURL: string;
 }
 
 interface SampleViewState {
@@ -65,7 +75,7 @@ interface SampleViewState {
   width: number;
   height: number;
   videoFormat: 'MJPEG' | 'MPEG1';
-  videoHash: string;
+  videoHash: string[];
   videoURL: string;
   sourceIsScalable: boolean;
   videoSizes: [number, number][];
@@ -81,6 +91,8 @@ interface SampleViewState {
   phaseList: string[];
   drawGrid: boolean;
   videoMessageOverlay: VideoOverlayState;
+  multiviews: string[];
+  mainStreamHash: string;
 }
 
 const INITIAL_STATE: SampleViewState = {
@@ -91,7 +103,7 @@ const INITIAL_STATE: SampleViewState = {
   width: 659,
   height: 493,
   videoFormat: 'MJPEG',
-  videoHash: '',
+  videoHash: [],
   videoURL: '',
   sourceIsScalable: false,
   videoSizes: [],
@@ -107,6 +119,8 @@ const INITIAL_STATE: SampleViewState = {
   phaseList: [],
   drawGrid: false,
   videoMessageOverlay: { show: false, msg: '' },
+  multiviews: [],
+  mainStreamHash: '',
 };
 
 const sampleViewSlice = createSlice({
@@ -167,6 +181,20 @@ const sampleViewSlice = createSlice({
     showVideoMessageOverlay(state, action: PayloadAction<VideoOverlayState>) {
       state.videoMessageOverlay = action.payload;
     },
+    setVideoSource: {
+      reducer(state, action: PayloadAction<VideoSourceState>) {
+        state.videoHash = action.payload.videoHash;
+        state.videoURL = action.payload.videoURL;
+      },
+      prepare(videoURL: string, videoHash: string | string[]) {
+        return {
+          payload: {
+            videoURL,
+            videoHash: Array.isArray(videoHash) ? videoHash : [videoHash],
+          },
+        };
+      },
+    },
   },
   extraReducers: (builder) => {
     builder
@@ -177,14 +205,16 @@ const sampleViewSlice = createSlice({
         state.distancePoints = [];
       })
       .addCase('SET_INITIAL_STATE', (state, action: SetInitialStateAction) => {
-        const { camera, beamInfo, diffractometer } = action.data;
+        const { argus, camera, beamInfo, diffractometer } = action.data;
         state.width = camera.imageWidth;
         state.height = camera.imageHeight;
         state.videoFormat = camera.format;
         state.videoSizes = camera.videoSizes;
         state.sourceIsScalable = camera.sourceIsScalable;
-        state.videoHash = camera.videoHash;
-        state.videoURL = camera.videoURL;
+        state.videoHash = argus
+          ? [argus.main_camera_stream]
+          : [camera.videoHash];
+        state.videoURL = argus ? argus.stream_proxy_url : camera.videoURL;
         state.apertureList = beamInfo.apertureList;
         state.currentAperture = beamInfo.currentAperture;
         state.beamPosition = beamInfo.position;
@@ -194,6 +224,12 @@ const sampleViewSlice = createSlice({
         state.currentPhase = diffractometer.currentPhase;
         state.pixelsPerMm = camera.pixelsPerMm;
         state.sourceScale = camera.scale;
+        state.mainStreamHash = argus
+          ? argus.main_camera_stream
+          : camera.videoHash;
+        if (argus) {
+          state.multiviews = argus.multi_views;
+        }
       });
   },
 });
@@ -212,6 +248,7 @@ export const {
   setBeamInfo,
   setCurrentPhase,
   showVideoMessageOverlay,
+  setVideoSource,
 } = sampleViewSlice.actions;
 
 export default sampleViewSlice.reducer;
