@@ -25,7 +25,11 @@ function TaskItem(props) {
       data.parameters.cell_count = shape.numCols * shape.numRows;
       dispatch(showTaskForm('Mesh', sampleId, data, parameters.shape));
     } else {
-      dispatch(showTaskForm(type, sampleId, data, parameters.shape));
+      // Other types are tasks with their own DATA_MODEL
+      const form = ['DataCollection', 'Interleaved'].includes(type)
+        ? type
+        : 'Generic';
+      dispatch(showTaskForm(form, sampleId, data, parameters.shape));
     }
   }
 

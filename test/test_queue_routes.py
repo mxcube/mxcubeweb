@@ -395,20 +395,24 @@ def test_get_default_char_acq_params(client):
     assert actual == default_char_acq_params
 
 
-def test_get_task_schema_is_flat_and_matches_add_item_payload(client):
-    """get_task_schema must describe one flat dict (what queue_add_item
-    actually expects), not data_model's own 5-sub-model nested shape
+def test_get_task_schema_is_keyed_by_parameter_group(client):
+    """get_task_schema returns one schema per parameter group of the
+    data_model, keyed by the group name (the UI reads e.g.
+    schema.user_collection_parameters)
     """
     from mxcubecore.queue_entry.test_collection import TestCollectionTaskParameters
 
     schema = mxcube.queue.get_task_schema(TestCollectionTaskParameters)
 
-    assert schema["type"] == "object"
-    assert "path_parameters" not in schema["properties"]
-    for flat_field in ("prefix", "subdir", "exp_time", "cell_a", "offset"):
-        assert flat_field in schema["properties"]
-
-    assert "allOf" in schema["properties"]["num_images"]
+    assert list(schema) == [
+        "path_parameters",
+        "common_parameters",
+        "collection_parameters",
+        "user_collection_parameters",
+        "legacy_parameters",
+    ]
+    assert "prefix" in schema["path_parameters"]["properties"]
+    assert "exp_time" in schema["user_collection_parameters"]["properties"]
 
 
 def test_get_default_xrf_parameters(client):
@@ -478,3 +482,56 @@ def test_set_autoadd(client):
     )
     assert resp.status_code == 200
     assert json.loads(resp.data).get("autoadddiffplan") == True
+
+
+def _add_test_collection_task(client):
+    """Add a TestCollection (a task with a DATA_MODEL), returns its queue id."""
+    tasks = json.loads(client.get("/mxcube/api/v0.1/queue/available_tasks").data)
+    task = _new_dc_task("1:05", "Sample-1-05/")
+    task["type"] = "test_collection"
+    task["parameters"] = {
+        **tasks["test_collection"]["acq_parameters"],
+        **task["parameters"],
+        "exp_time": 0.001,
+        "type": "test_collection",
+        "label": "TestCollection",
+        "beam_size": "",
+    }
+    return mxcube.queue.add_task("1:05", task)
+
+
+def _queued_task(client, task_id):
+    queue = json.loads(client.get("/mxcube/api/v0.1/queue/").data)
+    return next(t for t in queue["1:05"]["tasks"] if t["queueID"] == task_id)
+
+
+def test_generic_task_shows_its_own_parameters(client):
+    """A task with a DATA_MODEL is listed with its own type, label and values."""
+    task_id = _add_test_collection_task(client)
+    task = _queued_task(client, task_id)
+    model, _ = HWR.beamline.queue_manager.get_entry(task_id)
+
+    pt = model.acquisitions[0].path_template
+    params = task["parameters"]
+    assert (task["type"], task["label"]) == ("test_collection", "TestCollection")
+    assert (params["exp_time"], params["num_images"]) == (0.001, 3)
+    assert (params["prefix"], params["run_number"]) == (pt.get_prefix(), pt.run_number)
+    assert "#" in params["fileName"]
+
+
+def test_generic_task_update(client):
+    """Editing a task with a DATA_MODEL updates its parameters."""
+    task_id = _add_test_collection_task(client)
+    task = _queued_task(client, task_id)
+    task["parameters"]["exp_time"] = 0.2
+
+    resp = client.post(
+        f"/mxcube/api/v0.1/queue/{task['sampleQueueID']}/{task_id}",
+        data=json.dumps(task),
+        content_type="application/json",
+    )
+    model, _ = HWR.beamline.queue_manager.get_entry(task_id)
+
+    assert resp.status_code == 200
+    assert json.loads(resp.data)["parameters"]["exp_time"] == 0.2
+    assert model.task_data.user_collection_parameters.exp_time == 0.2

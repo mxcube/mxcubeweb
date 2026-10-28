@@ -10,7 +10,10 @@ import { Field } from 'redux-form';
 export function getLastUsedParameters(type, newParams) {
   const lastParameters = localStorage.getItem(`last${type}Parameters`);
 
-  return lastParameters === null ? newParams : JSON.parse(lastParameters);
+  // Defaults first, so fields added since the last use still get a value
+  return lastParameters === null
+    ? newParams
+    : { ...newParams, ...JSON.parse(lastParameters) };
 }
 
 export function saveToLastUsedParameters(formName, parameters, exclude = []) {
