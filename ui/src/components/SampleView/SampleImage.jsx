@@ -820,24 +820,34 @@ class SampleImage extends React.Component {
 
     const fabricSelectables = [...makeLines(lines, imageRatio)];
 
-    // Grids already defined (drawn); those with published data stay visible
-    // while collecting
+    // Grids already defined (drawn), the most faded first so that those at
+    // the current omega are on top (see the pinned grids of DrawGridPlugin).
+    // Those with published data follow the user's choice to hide them.
     this.drawGridPlugin.publishedRasters = this.props.gridRasters;
-    Object.values(grids).forEach((gd) => {
-      let gridData = { ...gd };
-      const visible = this.props.gridRasters[gd.id]
-        ? gridData.userState !== 'HIDDEN'
-        : !this.props.busy && gridData.state !== 'HIDDEN';
+    Object.values(grids)
+      .sort((a, b) => (b.fade || 0) - (a.fade || 0))
+      .forEach((gd) => {
+        let gridData = { ...gd };
+        const visible = this.props.gridRasters[gd.id]
+          ? gridData.userState !== 'HIDDEN'
+          : gridData.state !== 'HIDDEN';
 
-      if (visible) {
-        this.drawGridPlugin.setScale(imageRatio);
-        gridData = this.drawGridPlugin.setPixelsPerMM(pixelsPerMm, gridData);
-        fabricSelectables.push(
-          this.drawGridPlugin.shapeFromGridData(gridData, this.canvas)
-            .shapeGroup,
-        );
-      }
-    });
+        if (visible) {
+          this.drawGridPlugin.setScale(imageRatio);
+          gridData = this.drawGridPlugin.setPixelsPerMM(pixelsPerMm, gridData);
+          const { shapeGroup } = this.drawGridPlugin.shapeFromGridData(
+            gridData,
+            this.canvas,
+          );
+          // While the queue runs the grids and their results are shown, but
+          // they cannot be selected
+          shapeGroup.set({
+            selectable: !this.props.busy,
+            evented: !this.props.busy,
+          });
+          fabricSelectables.push(shapeGroup);
+        }
+      });
 
     // Grid being defined (being drawn)
     if (this.drawGridPlugin.shapeGroup) {
