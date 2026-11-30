@@ -786,6 +786,11 @@ class SampleImage extends React.Component {
       sourceScale,
     } = this.props;
 
+    // Cleared, rebuilt and painted in this one task: fabric clears the pixels
+    // at once but would only paint the added objects on the next animation
+    // frame, so each redraw (each shape update while the queue runs) would
+    // show a frame without the overlay
+    this.canvas.renderOnAddRemove = false;
     this.drawCanvas(imageRatio, sourceScale);
     this.canvas.add(
       ...makeImageOverlay(
@@ -881,7 +886,8 @@ class SampleImage extends React.Component {
     });
 
     this.canvas.setActiveObject(sel);
-    this.canvas.requestRenderAll();
+    this.canvas.renderOnAddRemove = true;
+    this.canvas.renderAll();
   }
 
   render() {
