@@ -1208,14 +1208,14 @@ files = [
 
 [[package]]
 name = "email-validator"
-version = "2.2.0"
+version = "2.4.0"
 description = "A robust email address syntax and deliverability validation library."
 optional = false
-python-versions = ">=3.8"
+python-versions = ">=3.10"
 groups = ["main"]
 files = [
-    {file = "email_validator-2.2.0-py3-none-any.whl", hash = "sha256:561977c2d73ce3611850a06fa56b414621e0c8faa9d66f2611407d87465da631"},
-    {file = "email_validator-2.2.0.tar.gz", hash = "sha256:cb690f344c617a714f22e66ae771445a1ceb46821152df8e165c5f9a364582b7"},
+    {file = "email_validator-2.4.0-py3-none-any.whl", hash = "sha256:4454e41c4e1c6b6caee34a1dc71d5e736791562be8fd179b02e298f796522684"},
+    {file = "email_validator-2.4.0.tar.gz", hash = "sha256:be487bc50bc3bd832a98515a55a15649d9bec06d954fa178663190714b6c4ee1"},
 ]
 
 [package.dependencies]
@@ -1398,38 +1398,38 @@ Flask = "*"
 
 [[package]]
 name = "flask-security"
-version = "5.7.1"
+version = "5.8.1"
 description = "Quickly add security features to your Flask application."
 optional = false
 python-versions = ">=3.10"
 groups = ["main"]
 files = [
-    {file = "flask_security-5.7.1-py3-none-any.whl", hash = "sha256:62cccbb057b87f04236037576f7c17475ce8e643c75dbafa7b2067a58b2fee5b"},
-    {file = "flask_security-5.7.1.tar.gz", hash = "sha256:3131289c5466c6c39ebe7414d03e1a3028388ee844de13a59d2e9dd4bd58e676"},
+    {file = "flask_security-5.8.1-py3-none-any.whl", hash = "sha256:deeaf3ffabf1f0316d69697139d110e0c81898cb89e45a11419ac55a40fcf7a5"},
+    {file = "flask_security-5.8.1.tar.gz", hash = "sha256:cba0f38c27fff3f1aa2767279d98913145513a7b2ad140686cdd6ae34d55b67b"},
 ]
 
 [package.dependencies]
-argon2_cffi = {version = ">=23.1.0", optional = true, markers = "extra == \"common\""}
+argon2_cffi = {version = ">=25.1.0", optional = true, markers = "extra == \"common\""}
 bcrypt = {version = ">=4.2.1", optional = true, markers = "extra == \"common\""}
 bleach = {version = ">=6.0.0", optional = true, markers = "extra == \"common\""}
-email-validator = ">=2.0.0"
-Flask = ">=3.1.0"
+email-validator = ">=2.3.0"
+Flask = ">=3.1.1"
 Flask-Login = ">=0.6.3"
 flask_mail = {version = ">=0.10.0", optional = true, markers = "extra == \"common\""}
 Flask-Principal = ">=0.4.0"
-flask_sqlalchemy = {version = ">=3.1.0", optional = true, markers = "extra == \"fsqla\""}
+flask_sqlalchemy = {version = ">=3.1.1", optional = true, markers = "extra == \"fsqla\""}
 Flask-WTF = ">=1.1.2"
 libpass = ">=1.9.3"
 markupsafe = ">=2.1.0"
-sqlalchemy = {version = ">=2.0.18", optional = true, markers = "extra == \"fsqla\""}
+sqlalchemy = {version = ">=2.0.41", optional = true, markers = "extra == \"fsqla\""}
 wtforms = ">=3.0.0"
 
 [package.extras]
-babel = ["babel (>=2.12.1)", "flask_babel (>=4.0.0)"]
-common = ["argon2_cffi (>=23.1.0)", "bcrypt (>=4.2.1)", "bleach (>=6.0.0)", "flask_mail (>=0.10.0)"]
-fsqla = ["flask_sqlalchemy (>=3.1.0)", "sqlalchemy (>=2.0.18)"]
-low = ["Flask (==3.1.0)", "Flask-Babel (==4.0.0)", "Flask-Login (==0.6.3)", "Flask-Mail (==0.10.0)", "Flask-SQLAlchemy (==3.1.0)", "Flask-SQLAlchemy-Lite (==0.1.0)", "Flask-WTF (==1.1.2)", "argon2_cffi (==21.3.0)", "authlib (==1.2.0)", "babel (==2.12.1)", "bcrypt (==4.0.1)", "bleach (==6.0.0)", "freezegun", "itsdangerous (==2.2.0)", "jinja2 (==3.1.2)", "markupsafe (==2.1.2)", "mongoengine (==0.29.1)", "mongomock (==4.3.0)", "peewee (==3.17.9)", "phonenumberslite (==8.13.11)", "pony (==0.7.16) ; python_version < \"3.11\"", "qrcode (==7.4.2)", "requests", "sqlalchemy (==2.0.18)", "sqlalchemy-utils (==0.41.1)", "webauthn (==2.0.0)", "werkzeug (==3.1.0)", "zxcvbn (==4.4.28)"]
-mfa = ["cryptography (>=42.0.4)", "phonenumberslite (>=8.13.11)", "qrcode (>=7.4.2)", "webauthn (>=2.5.0)"]
+babel = ["babel (>=2.17.0)", "flask_babel (>=4.0.0)"]
+common = ["argon2_cffi (>=25.1.0)", "bcrypt (>=4.2.1)", "bleach (>=6.0.0)", "flask_mail (>=0.10.0)"]
+fsqla = ["flask_sqlalchemy (>=3.1.1)", "sqlalchemy (>=2.0.41)"]
+low = ["Flask (==3.1.1)", "Flask-Babel (==4.0.0)", "Flask-Login (==0.6.3)", "Flask-Mail (==0.10.0)", "Flask-SQLAlchemy (==3.1.1)", "Flask-SQLAlchemy-Lite (==0.1.0)", "Flask-WTF (==1.1.2)", "argon2_cffi (==21.3.0)", "authlib (==1.2.0)", "babel (==2.16.0)", "bcrypt (==4.0.1)", "bleach (==6.0.0)", "freezegun", "itsdangerous (==2.2.0)", "jinja2 (==3.1.2)", "markupsafe (==2.1.2)", "mongoengine (==0.29.1)", "mongomock (==4.3.0)", "peewee (==3.17.9)", "phonenumberslite (==8.13.11)", "pony (==0.7.16) ; python_version < \"3.11\"", "qrcode (==7.4.2)", "requests", "sqlalchemy (==2.0.41)", "sqlalchemy-utils (==0.42.0)", "webauthn (==2.0.0)", "werkzeug (==3.1.3)", "zxcvbn (==4.4.28)"]
+mfa = ["cryptography (>=45.0.7)", "phonenumberslite (>=8.13.11)", "qrcode (>=7.4.2)", "webauthn (>=2.6.0)"]
 
 [[package]]
 name = "flask-socketio"
@@ -5643,4 +5643,4 @@ graylog = ["graypy"]
 [metadata]
 lock-version = "2.1"
 python-versions = ">=3.11,<3.15"
-content-hash = "4a7cea2fceb5546c2f93ab158c04b438274b2d0ad2911a5fd0c08c39a394db08"
+content-hash = "960c170907a52d887f62e2934308cfbf57dc8ff22fa6af763093e3b93ca1be4e"
