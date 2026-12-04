@@ -2,6 +2,7 @@ import { reducer as formReducer } from 'redux-form';
 
 import beamline from './beamline';
 import contextMenu from './contextMenu';
+import dataPublisher from './dataPublisher';
 import general from './general';
 import harvester from './harvester';
 import harvesterMaintenance from './harvesterMaintenance';
@@ -35,6 +36,7 @@ const rootReducer = {
   logger,
   general,
   beamline,
+  dataPublisher,
   remoteAccess,
   contextMenu,
   shapes,
