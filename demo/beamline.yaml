@@ -154,3 +154,4 @@ configuration:
     ssx_chip_collection: true
     gphlworkflow: true
     test_collection: true
+    test_mesh_collection: true
