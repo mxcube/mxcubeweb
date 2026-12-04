@@ -3,6 +3,9 @@ import { Ellipse, FabricImage, FabricText, Point } from 'fabric';
 import { Grid } from './FabricObjects/grid';
 import { GridGroup } from './FabricObjects/gridGroup';
 import { GridResult } from './FabricObjects/gridResult';
+
+const MESH_OVERLAY_OPACITY = 0.6; // heat map of published data over its grid
+
 /**
  * @typedef {Object} GridData
  * @property {[number, number]} screenCoord
@@ -80,6 +83,7 @@ export default class DrawGridPlugin {
     this.resultType = 'heatmap';
     this.gridResultFormat = 'PNG';
     this.canvas = null;
+    this.publishedRasters = {}; // GridRaster by grid id, see gridSources.ts
   }
 
   /**
@@ -440,7 +444,19 @@ export default class DrawGridPlugin {
       width,
     });
     shapes.push(grid);
-    if (cellTW > 0 && cellTH > 0) {
+    const raster = this.publishedRasters[gridData.id];
+    if (raster && cellTW > 0 && cellTH > 0) {
+      // Published data: one pixel per cell, stretched over the grid
+      shapes.push(
+        new FabricImage(raster.canvas, {
+          scaleX: width / raster.columns,
+          scaleY: height / raster.rows,
+          opacity: MESH_OVERLAY_OPACITY,
+          imageSmoothing: false,
+          objectCaching: false,
+        }),
+      );
+    } else if (cellTW > 0 && cellTH > 0) {
       if (this.gridResultFormat === 'RGB') {
         const fillingMatrix = this.cellFillingFromData(
           gridData,

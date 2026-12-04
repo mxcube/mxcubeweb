@@ -134,13 +134,6 @@ interface RemoveTasksListAction {
   taskList: TaskNode[];
 }
 
-interface PlotEndAction {
-  type: 'PLOT_END';
-  id: number;
-  dataType: string;
-  data: unknown;
-}
-
 interface SetInitialStateAction {
   type: 'SET_INITIAL_STATE';
   data: {
@@ -315,15 +308,6 @@ const sampleGridSlice = createSlice({
           sample.tasks = sample.tasks.filter(
             (task) => task.queueID !== removed.queueID,
           );
-        });
-      })
-      .addCase('PLOT_END', (state, action: PlotEndAction) => {
-        Object.values(state.sampleList).forEach((sample) => {
-          sample.tasks.forEach((task) => {
-            if (task.queueID === action.id && task.type === action.dataType) {
-              task.result = action.data;
-            }
-          });
         });
       });
   },
