@@ -19,6 +19,10 @@ export interface TaskParameters {
 export interface TaskNode extends QueueNode {
   diffractionPlan: TaskNode[] | null;
   diffractionPlanID: number | null;
+  /** Seconds the last run took, or has been running for, on the server's clock */
+  elapsed?: number | null;
+  /** UNIX time of the end of the last run, see startedAt */
+  endedAt?: number | null;
   label: string;
   name: string | null;
   originID?: number;
@@ -26,6 +30,8 @@ export interface TaskNode extends QueueNode {
   result?: unknown;
   sampleID: string;
   sampleQueueID: number | null;
+  /** UNIX time of the start of the last run, null until it ran */
+  startedAt?: number | null;
   taskIndex: number | null;
 }
 
@@ -121,6 +127,9 @@ interface AddTaskResultAction {
   sampleID: string;
   taskIndex: number;
   state: number;
+  startedAt?: number | null;
+  endedAt?: number | null;
+  elapsed?: number | null;
 }
 
 interface RemoveTaskAction {
@@ -305,6 +314,12 @@ const sampleGridSlice = createSlice({
         const task = state.sampleList[action.sampleID].tasks[action.taskIndex];
         task.checked = false;
         task.state = action.state;
+        // Only the start and end signals of an entry carry its times
+        if (action.startedAt !== undefined) {
+          task.startedAt = action.startedAt;
+          task.endedAt = action.endedAt;
+          task.elapsed = action.elapsed;
+        }
       })
       .addCase('REMOVE_TASK', (state, action: RemoveTaskAction) => {
         state.sampleList[action.sampleID].tasks.splice(action.taskIndex, 1);
