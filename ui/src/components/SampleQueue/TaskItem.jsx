@@ -4,6 +4,8 @@ import { Button, Table } from 'react-bootstrap';
 import { useDispatch, useSelector } from 'react-redux';
 
 import { showTaskForm } from '../../actions/taskForm';
+import { collectionKey } from '../DataPublisher/collection';
+import DataPublisherPlot from '../DataPublisher/DataPublisherPlot';
 import TooltipTrigger from '../TooltipTrigger';
 import styles from './Item.module.css';
 import TaskItemContainer from './TaskItemContainer';
@@ -159,6 +161,16 @@ function TaskItem(props) {
                   </tr>
                 </tbody>
               </Table>
+              <DataPublisherPlot
+                collection={collectionKey(
+                  path,
+                  parameters.prefix,
+                  parameters.run_number,
+                )}
+                height={160}
+                showLog={false}
+                className={styles.taskPlot}
+              />
             </div>
           );
         })}

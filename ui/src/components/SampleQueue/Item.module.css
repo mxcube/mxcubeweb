@@ -58,6 +58,15 @@
   color: #636363;
 }
 
+/* Continues the task border below the parameters table */
+.taskPlot {
+  margin: 0;
+  padding: 0.5em;
+  border: 1px solid #ddd;
+  border-top: none;
+  font-size: smaller;
+}
+
 .taskRunning {
   background: linear-gradient(to bottom, #ffffff 0%, rgba(255, 255, 255, 0) 5%);
   background-color: rgba(66, 138, 202, 0.8) !important;
