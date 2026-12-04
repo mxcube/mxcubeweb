@@ -368,6 +368,7 @@ export function addTaskResultAction(
   queueID,
   startedAt,
   endedAt,
+  elapsed,
 ) {
   return {
     type: 'ADD_TASK_RESULT',
@@ -378,6 +379,7 @@ export function addTaskResultAction(
     queueID,
     startedAt,
     endedAt,
+    elapsed,
   };
 }
 

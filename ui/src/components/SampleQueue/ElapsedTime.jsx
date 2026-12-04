@@ -7,25 +7,37 @@ function format(seconds) {
   return minutes > 0 ? `${minutes}m ${total % 60}s` : `${total}s`;
 }
 
-/** Time a task has been running for, or took. Timestamps in seconds. */
-export default function ElapsedTime({ startedAt, endedAt, className }) {
-  const running = Boolean(startedAt) && !endedAt;
-  const [now, setNow] = useState(Date.now() / 1000);
+/**
+ * Time a task has been running for, or took.
+ *
+ * The server measures it (`elapsed`, seconds): the browser's clock may be
+ * off from the server's. While the task runs, the seconds since the last
+ * value from the server are counted here and added to it.
+ */
+export default function ElapsedTime({ elapsed, running, className }) {
+  const [since, setSince] = useState(() => Date.now());
+  const [now, setNow] = useState(since);
+
+  // A new value from the server: count from it
+  useEffect(() => {
+    const t = Date.now();
+    setSince(t);
+    setNow(t);
+  }, [elapsed]);
 
   useEffect(() => {
     if (!running) {
       return undefined;
     }
 
-    const timer = setInterval(() => setNow(Date.now() / 1000), 1000);
+    const timer = setInterval(() => setNow(Date.now()), 1000);
     return () => clearInterval(timer);
   }, [running]);
 
-  if (!startedAt) {
+  if (elapsed === null || elapsed === undefined) {
     return null;
   }
 
-  return (
-    <span className={className}>{format((endedAt || now) - startedAt)}</span>
-  );
+  const counted = running ? (now - since) / 1000 : 0;
+  return <span className={className}>{format(elapsed + counted)}</span>;
 }
