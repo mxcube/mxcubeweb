@@ -4,6 +4,7 @@ import { useDispatch, useSelector } from 'react-redux';
 
 import { hideActionOutput } from '../../actions/beamlineActions';
 import { RUNNING } from '../../constants';
+import DataPublisherPlot from '../DataPublisher/DataPublisherPlot';
 import { DraggableModal } from '../DraggableModal';
 import AnnotatedBeamlineActionForm from './AnnotatedBeamlineActionForm';
 import BeamlineActionForm from './BeamlineActionForm';
@@ -46,6 +47,7 @@ export default function BeamlineActionDialog({ handleStartAction }) {
         {currentAction.argument_type === 'JSONSchema' && (
           <AnnotatedBeamlineActionForm handleStartAction={handleStartAction} />
         )}
+        <DataPublisherPlot receiver={currentAction.name} />
         <Row className="py-2">
           <Col>
             {currentAction.messages.length > 0 && (

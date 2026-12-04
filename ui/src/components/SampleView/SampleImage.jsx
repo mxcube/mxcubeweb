@@ -20,6 +20,7 @@ import { HW_STATE, QUEUE_RUNNING } from '../../constants.js';
 import { showShapeMenu } from '../../reducers/contextMenu.js';
 import { addDistancePoint, setImageRatio } from '../../reducers/sampleview.js';
 import { selectSelectedShapeIds, setOverlay } from '../../reducers/shapes.js';
+import { selectGridRasters } from '../DataPublisher/gridSources';
 import SampleControls from '../SampleControls/SampleControls';
 import DrawGridPlugin from './DrawGridPlugin';
 import { GridGroup } from './FabricObjects/gridGroup.js';
@@ -819,11 +820,16 @@ class SampleImage extends React.Component {
 
     const fabricSelectables = [...makeLines(lines, imageRatio)];
 
-    // Grids already defined (drawn)
+    // Grids already defined (drawn); those with published data stay visible
+    // while collecting
+    this.drawGridPlugin.publishedRasters = this.props.gridRasters;
     Object.values(grids).forEach((gd) => {
       let gridData = { ...gd };
+      const visible = this.props.gridRasters[gd.id]
+        ? gridData.userState !== 'HIDDEN'
+        : !this.props.busy && gridData.state !== 'HIDDEN';
 
-      if (!this.props.busy && gridData.state !== 'HIDDEN') {
+      if (visible) {
         this.drawGridPlugin.setScale(imageRatio);
         gridData = this.drawGridPlugin.setPixelsPerMM(pixelsPerMm, gridData);
         fabricSelectables.push(
@@ -944,6 +950,7 @@ function mapStateToProps(state) {
     sourceScale: state.sampleview.sourceScale,
     drawGrid: state.sampleview.drawGrid,
     selectedShapes: selectSelectedShapeIds(state),
+    gridRasters: selectGridRasters(state),
     pixelsPerMm: state.sampleview.pixelsPerMm,
     beamPosition: state.sampleview.beamPosition,
     beamShape: state.sampleview.beamShape,
