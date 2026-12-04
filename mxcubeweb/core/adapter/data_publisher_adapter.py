@@ -6,60 +6,83 @@ from typing import ClassVar
 # works because mxcubecore adds mxcubecore.HardwareObjects to
 # sys path in __init__.py
 import DataPublisher
+import gevent
+import redis
 from mxcubecore.BaseHardwareObjects import HardwareObjectState
 
 from mxcubeweb.core.adapter.adapter_base import AdapterBase
+from mxcubeweb.core.models.configmodels import ResourceHandlerConfigModel
+
+# Points are sent to the UI in batches, at most every FLUSH_INTERVAL seconds
+FLUSH_INTERVAL = 0.1
+
+resource_handler_config = ResourceHandlerConfigModel(
+    name="data_publisher",
+    attributes=["data", "sources"],
+)
 
 
 class DataPublisherAdapter(AdapterBase):
-    ATTRIBUTES = ["current_data", "all_data", "current"]
+    """Streams data publisher sources to the UI.
+
+    Socket.IO events (namespace /hwr):
+
+    * ``data_publisher_source``: source description (start/stop)
+    * ``data_publisher_data``: ``{"id", "x", "y", "z"}`` batch of new points
+    * ``data_publisher_log``: ``{"id", "level", "message"}``
+    """
+
     SUPPORTED_TYPES: ClassVar[list[object]] = [DataPublisher.DataPublisher]
 
-    def __init__(  # noqa: D417
-        self, ho, *args
-    ):
-        """Initialize.
+    def __init__(self, ho, role, app):
+        super().__init__(ho, role, app, resource_handler_config)
+        self._buffer = {}
+        self._flush_task = None
 
-        Args:
-            ho (object): Hardware object.
-        """
-        super().__init__(ho, *args)
-        self._all_data_list = []
-        self._current_data_list = []
-        self._current_info = {}
+        ho.connect("source", self._source_handler)
+        ho.connect("data", self._data_handler)
+        ho.connect("log", self._log_handler)
 
-        try:
-            ho.connect("data", self._new_data_handler)
-            ho.connect("start", self._start_handler)
-            ho.connect("end", self._end_handler)
-        except Exception:
-            msg = "Could not initialize DataPublisherAdapter"
-            logging.getLogger("MX3.HWR").exception(msg)
-        else:
-            self._available = True
+    def _emit(self, event, data):
+        self.app.server.emit(event, data, namespace="/hwr")
 
-    def _new_data_handler(self, data):
-        self._current_data_list.append(data["data"])
-        self.emit_ho_attribute_changed(
-            "current_data", [data["data"]], operation="UPDATE"
-        )
+    def _source_handler(self, desc):
+        self._flush()
+        self._emit("data_publisher_source", desc)
 
-    def _start_handler(self, data):
-        self._current_info = data
-        self.emit_ho_changed()
+    def _data_handler(self, data):
+        buf = self._buffer.setdefault(data["id"], {"id": data["id"], "x": [], "y": []})
+        buf["x"].extend(data["x"])
+        buf["y"].extend(data["y"])
+        if data.get("z"):
+            buf.setdefault("z", []).extend(data["z"])
 
-    def _end_handler(self, data):
-        self._all_data_list.append(data)
-        self.emit_ho_changed()
+        if not self._flush_task:
+            self._flush_task = gevent.spawn_later(FLUSH_INTERVAL, self._timed_flush)
+
+    def _log_handler(self, record):
+        self._emit("data_publisher_log", record)
+
+    def _timed_flush(self):
+        self._flush_task = None
+        self._flush()
+
+    def _flush(self):
+        """Send the buffered points now, cancelling a pending timed flush."""
+        if self._flush_task:
+            self._flush_task.kill(block=False)
+            self._flush_task = None
+        buffer, self._buffer = self._buffer, {}
+        for data in buffer.values():
+            self._emit("data_publisher_data", data)
 
     def state(self):
         return HardwareObjectState.READY.name
 
-    def current_data(self) -> list:
-        return self._current_data_list
-
-    def current(self) -> dict:
-        return self._current_info
-
-    def all_data(self) -> list:
-        return self._all_data_list
+    def sources(self) -> dict:
+        """All sources with their data, keyed by id."""
+        try:
+            return {d["id"]: d for d in self._ho.get_description(include_data=True)}
+        except redis.RedisError:
+            logging.getLogger("MX3.HWR").warning("Data publisher: Redis unavailable")
+            return {}

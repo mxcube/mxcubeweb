@@ -16,4 +16,6 @@ configuration:
      'command': 'HardwareObjects.mockup.BeamlineActionsMockup.QuickRealign2'},
     {'type': 'annotated',
      'command': 'HardwareObjects.mockup.BeamlineActionsMockup.ComboTest2'},
+    {'type': 'annotated',
+     'command': 'HardwareObjects.mockup.BeamlineActionsMockup.MockScan'},
   ]"

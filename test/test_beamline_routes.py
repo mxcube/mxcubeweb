@@ -19,6 +19,7 @@ def test_beamline_get_all_attribute(client):
         "beam.aperture",
         "beamline_actions",
         "cryo",
+        "data_publisher",
         "detector",
         "detector.detector_distance",
         "diffractometer",
@@ -144,3 +145,12 @@ def test_get_beam_info(client):
     assert isinstance(data["position"][1], float)
     assert isinstance(data["size_x"], float)
     assert isinstance(data["size_y"], float)
+
+
+def test_data_publisher_sources(client):
+    """Sources endpoint answers (empty when Redis is not available)."""
+    resp = client.get(
+        "/mxcube/api/v0.1/hwobj/data_publisher/data_publisher/sources",
+    )
+    assert resp.status_code == 200
+    assert isinstance(json.loads(resp.data), dict)

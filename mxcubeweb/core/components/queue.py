@@ -5,6 +5,7 @@ import logging
 from mxcubecore import HardwareRepository as HWR
 from mxcubecore import queue_entry as qe
 from mxcubecore.model import queue_model_objects as qmo
+from mxcubecore.model.data_publisher import collection_key
 from mxcubecore.model.queue_model_enumerables import CENTRING_METHOD
 from mxcubecore.queue_entry.base_queue_entry import QUEUE_ENTRY_STATUS
 from mxcubecore.queuelib import (
@@ -257,7 +258,34 @@ class Queue(ComponentBase):
 
         :returns: MxCuBE QueueModel Object
         """
+        # clear_queue replaces the model roots without emitting child_removed
+        for root in HWR.beamline.queue_model._models.values():
+            self.remove_published_data(None, root)
+
         return HWR.beamline.queue_model.clear_queue()
+
+    def remove_published_data(self, _parent, node):
+        """Remove data publisher sources of the collections in <node>.
+
+        Connected to the queue model's 'child_removed' signal.
+        """
+        dp = HWR.beamline.data_publisher
+        if dp is None:
+            return
+
+        nodes = [node]
+        while nodes:
+            current = nodes.pop()
+            nodes.extend(current.get_children())
+            if isinstance(current, qmo.DataCollection):
+                pt = current.acquisitions[0].path_template
+                key = collection_key(pt.directory, pt.get_prefix(), pt.run_number)
+                try:
+                    dp.remove_collection(key)
+                except Exception:
+                    logging.getLogger("MX3.HWR").warning(
+                        "Could not remove published data of %s", key
+                    )
 
     def queue_model_child_added(self, parent, child):
         """Listen to the addition of models to the queue model ('child_added').
@@ -665,6 +693,7 @@ class Queue(ComponentBase):
 
         queue.connect(queue, "child_added", self.queue_model_child_added)
         queue.connect(queue, "child_added", self.notify_task_added)
+        queue.connect(queue, "child_removed", self.remove_published_data)
 
         # sample_added is emitted by add_child after child_added, once this
         # sample's QueueEntry already exists (see queue_model_child_added).

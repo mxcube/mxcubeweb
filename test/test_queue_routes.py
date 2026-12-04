@@ -484,20 +484,62 @@ def test_set_autoadd(client):
     assert json.loads(resp.data).get("autoadddiffplan") == True
 
 
-def _add_test_collection_task(client):
-    """Add a TestCollection (a task with a DATA_MODEL), returns its queue id."""
+def _task_collection_key(client):
+    params = json.loads(client.get("/mxcube/api/v0.1/queue/").data)["1:05"]["tasks"][0][
+        "parameters"
+    ]
+    return f"{params['path'].rstrip('/')}/{params['prefix']}_{params['run_number']}"
+
+
+def test_queue_delete_removes_published_data(client, monkeypatch):
+    """Deleting a task removes the data publisher sources of its collection."""
+    removed = []
+    monkeypatch.setattr(
+        HWR.beamline.data_publisher, "remove_collection", removed.append
+    )
+    key = _task_collection_key(client)
+
+    client.post(
+        "/mxcube/api/v0.1/queue/delete",
+        data=json.dumps([["1:05", 0]]),
+        content_type="application/json",
+    )
+    assert removed == [key]
+
+
+def test_queue_clear_removes_published_data(client, monkeypatch):
+    """Clearing the queue removes the data publisher sources of its collections."""
+    removed = []
+    monkeypatch.setattr(
+        HWR.beamline.data_publisher, "remove_collection", removed.append
+    )
+    key = _task_collection_key(client)
+
+    client.put("/mxcube/api/v0.1/queue/clear")
+    assert key in removed
+
+
+def _add_test_mesh_task(client, grid_size=(3, 2)):
+    """Draw a grid and add a TestMeshCollection to it, returns (grid, task id)."""
     tasks = json.loads(client.get("/mxcube/api/v0.1/queue/available_tasks").data)
+    grid = HWR.beamline.sample_view.add_shape_from_mpos(
+        [HWR.beamline.diffractometer.get_positions()], (0, 0), "G"
+    )
+    grid.num_cols, grid.num_rows = grid_size
+
     task = _new_dc_task("1:05", "Sample-1-05/")
-    task["type"] = "test_collection"
+    task["type"] = "test_mesh_collection"
     task["parameters"] = {
-        **tasks["test_collection"]["acq_parameters"],
+        **tasks["test_mesh_collection"]["acq_parameters"],
         **task["parameters"],
+        "shape": grid.id,
         "exp_time": 0.001,
-        "type": "test_collection",
-        "label": "TestCollection",
+        "type": "test_mesh_collection",
+        "label": "TestMeshCollection",
+        "experiment_name": None,
         "beam_size": "",
     }
-    return mxcube.queue.add_task("1:05", task)
+    return grid, mxcube.queue.add_task("1:05", task)
 
 
 def _queued_task(client, task_id):
@@ -505,32 +547,104 @@ def _queued_task(client, task_id):
     return next(t for t in queue["1:05"]["tasks"] if t["queueID"] == task_id)
 
 
+def _record_published(monkeypatch):
+    """Record the data publisher calls as (method, args), returns the list."""
+    published = []
+    dp = HWR.beamline.data_publisher
+    for method in ("register", "start", "pub", "stop"):
+        monkeypatch.setattr(
+            dp, method, lambda *a, _m=method, **kw: published.append((_m, a))
+        )
+    return published
+
+
+def test_test_collection_publishes_per_image(client, monkeypatch):
+    """TestCollection simulates an oscillation and publishes each image."""
+    tasks = json.loads(client.get("/mxcube/api/v0.1/queue/available_tasks").data)
+    task = _new_dc_task("1:05", "Sample-1-05/")
+    task["type"] = "test_collection"
+    task["parameters"] = {
+        **tasks["test_collection"]["acq_parameters"],
+        **task["parameters"],
+        "num_images": 4,
+        "exp_time": 0.001,
+        "type": "test_collection",
+        "label": "TestCollection",
+        "beam_size": "",
+    }
+    task_id = mxcube.queue.add_task("1:05", task)
+    published = _record_published(monkeypatch)
+
+    _model, entry = HWR.beamline.queue_manager.get_entry(task_id)
+    entry.execute()
+
+    points = [args[1] for method, args in published if method == "pub"]
+    assert [p["x"] for p in points] == [1, 2, 3, 4]
+    assert all(p["z"] is not None for p in points)
+    assert [m for m, _ in published][-1] == "stop"
+
+
+def test_test_mesh_collection_publishes_per_cell(client, monkeypatch):
+    """TestMeshCollection publishes the hits of each grid position in scan order."""
+    tasks = json.loads(client.get("/mxcube/api/v0.1/queue/available_tasks").data)
+    assert tasks["test_mesh_collection"]["requires"] == ["grid"]
+
+    grid, task_id = _add_test_mesh_task(client)
+
+    published = _record_published(monkeypatch)
+
+    _model, entry = HWR.beamline.queue_manager.get_entry(task_id)
+    try:
+        entry.execute()
+    finally:
+        HWR.beamline.sample_view.delete_shape(grid.id)
+
+    points = [args[1] for method, args in published if method == "pub"]
+    assert [(p["x"], p["y"]) for p in points] == [
+        (1, 1),
+        (2, 1),
+        (3, 1),
+        (3, 2),
+        (2, 2),
+        (1, 2),
+    ]
+    assert [m for m, _ in published][-1] == "stop"
+
+
 def test_generic_task_shows_its_own_parameters(client):
     """A task with a DATA_MODEL is listed with its own type, label and values."""
-    task_id = _add_test_collection_task(client)
-    task = _queued_task(client, task_id)
-    model, _ = HWR.beamline.queue_manager.get_entry(task_id)
+    grid, task_id = _add_test_mesh_task(client)
+    try:
+        task = _queued_task(client, task_id)
+        model, _ = HWR.beamline.queue_manager.get_entry(task_id)
+    finally:
+        HWR.beamline.sample_view.delete_shape(grid.id)
 
     pt = model.acquisitions[0].path_template
     params = task["parameters"]
-    assert (task["type"], task["label"]) == ("test_collection", "TestCollection")
-    assert (params["exp_time"], params["num_images"]) == (0.001, 3)
+    assert (task["type"], task["label"]) == (
+        "test_mesh_collection",
+        "TestMeshCollection",
+    )
+    assert (params["exp_time"], params["num_images"]) == (0.001, 6)  # 3 x 2 cells
     assert (params["prefix"], params["run_number"]) == (pt.get_prefix(), pt.run_number)
     assert "#" in params["fileName"]
 
 
 def test_generic_task_update(client):
     """Editing a task with a DATA_MODEL updates its parameters."""
-    task_id = _add_test_collection_task(client)
-    task = _queued_task(client, task_id)
-    task["parameters"]["exp_time"] = 0.2
-
-    resp = client.post(
-        f"/mxcube/api/v0.1/queue/{task['sampleQueueID']}/{task_id}",
-        data=json.dumps(task),
-        content_type="application/json",
-    )
-    model, _ = HWR.beamline.queue_manager.get_entry(task_id)
+    grid, task_id = _add_test_mesh_task(client)
+    try:
+        task = _queued_task(client, task_id)
+        task["parameters"]["exp_time"] = 0.2
+        resp = client.post(
+            f"/mxcube/api/v0.1/queue/{task['sampleQueueID']}/{task_id}",
+            data=json.dumps(task),
+            content_type="application/json",
+        )
+        model, _ = HWR.beamline.queue_manager.get_entry(task_id)
+    finally:
+        HWR.beamline.sample_view.delete_shape(grid.id)
 
     assert resp.status_code == 200
     assert json.loads(resp.data)["parameters"]["exp_time"] == 0.2
