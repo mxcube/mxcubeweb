@@ -203,6 +203,7 @@ class ServerIO {
             record.queueID,
             record.startedAt,
             record.endedAt,
+            record.elapsed,
           ),
         );
       }

@@ -1,6 +1,8 @@
 import contextlib
+import copy
 import json
 import logging
+import time
 
 from mxcubecore import HardwareRepository as HWR
 from mxcubecore import queue_entry as qe
@@ -153,7 +155,7 @@ class Queue(ComponentBase):
             "autoMountNext": self.get_auto_mount_sample(),
             "groupFolder": HWR.beamline.session.get_group_name(),
             "queue": sample_order,
-            "sampleList": self.app.lims.sample_list_get(current_queue=queue),
+            "sampleList": self.sample_list(queue),
             "queueStatus": self.queue_exec_state(),
             "numSnapshots": HWR.beamline.collect.get_property(
                 "num_snapshots", HWR.beamline.collect.number_of_snapshots
@@ -167,6 +169,24 @@ class Queue(ComponentBase):
         )
 
         res.update(settings)
+        return res
+
+    def sample_list(self, queue: dict) -> dict:
+        """Return the sample list with the queue, each task with the time it
+        has been running for, or took (elapsed, seconds), measured here: the
+        clock of a client may be off from the server's.
+
+        :param queue: the queue, as returned by queue_to_dict
+        """
+        # A copy: elapsed is not a field of the task models in SAMPLE_LIST
+        res = copy.deepcopy(self.app.lims.sample_list_get(current_queue=queue))
+        now = time.time()
+
+        for sample in res["sampleList"].values():
+            for task in sample.get("tasks", []):
+                if task.get("startedAt"):
+                    task["elapsed"] = (task.get("endedAt") or now) - task["startedAt"]
+
         return res
 
     def queue_exec_state(self):
@@ -568,6 +588,8 @@ class Queue(ComponentBase):
         node_id = entry.get_data_model()._node_id
         _, state = self.get_node_state(node_id)
         node_index = self.node_index(entry.get_data_model())
+        started_at = getattr(entry, "started_at", None)
+        ended_at = getattr(entry, "ended_at", None)
 
         return {
             "Signal": "",
@@ -578,8 +600,10 @@ class Queue(ComponentBase):
             "state": state,
             "progress": 1 if state == COLLECTED else 0,
             # time.time() at the start and end of the run, see QueueManager
-            "startedAt": getattr(entry, "started_at", None),
-            "endedAt": getattr(entry, "ended_at", None),
+            "startedAt": started_at,
+            "endedAt": ended_at,
+            # computed here, on the clock that set both times
+            "elapsed": (ended_at or time.time()) - started_at if started_at else None,
         }
 
     def handle_auto_mount_next(self, entry):
