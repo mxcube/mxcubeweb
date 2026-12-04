@@ -29,6 +29,8 @@ const stateBasedStyles = {
  * @property {Array<any>} [diffractionPlan]
  * @property {number} [startedAt] - UNIX time of the start of the last run
  * @property {number} [endedAt] - UNIX time of the end of the last run
+ * @property {number} [elapsed] - seconds the last run took, or has been
+ *   running for, measured on the server
  */
 
 /**
@@ -124,8 +126,8 @@ export default function TaskItemContainer({
             {pointIDString} {dataLabel}
           </span>
           <ElapsedTime
-            startedAt={data.startedAt}
-            endedAt={data.endedAt}
+            elapsed={data.elapsed}
+            running={taskState === TASK_RUNNING}
             className={styles.elapsed}
           />
           {taskState === TASK_RUNNING && (
