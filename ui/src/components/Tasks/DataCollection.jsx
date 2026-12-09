@@ -484,7 +484,8 @@ export default connect((state) => {
 
   const goals = doseEstimatorHO?.attributes?.experimental_goals || {};
 
-  const resolution = Number.parseFloat(toFixed(state, 'resolution'));
+  const initialResolution = toFixed(state, 'resolution');
+  const resolution = selector(state, 'resolution') ?? initialResolution;
 
   let position = state.taskForm.pointID === '' ? 'PX' : state.taskForm.pointID;
   if (typeof position === 'object') {
@@ -554,10 +555,10 @@ export default connect((state) => {
       ...parameters,
       beam_size: state.sampleview.currentAperture,
       dose_limit: Object.values(goals)[0]
-        ? computeLimit(Object.values(goals)[0], resolution)
+        ? computeLimit(Object.values(goals)[0], initialResolution)
         : undefined,
       exp_goal: Object.keys(goals)[0],
-      resolution: toFixed(state, 'resolution'),
+      resolution: initialResolution,
       energy: toFixed(state, 'energy'),
       transmission: toFixed(state, 'transmission'),
       osc_start: toFixed(state, 'diffractometer.omega', 'osc_start'),
