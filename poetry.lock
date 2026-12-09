@@ -1291,14 +1291,14 @@ standard-no-fastapi-cloud-cli = ["uvicorn[standard] (>=0.15.0)"]
 
 [[package]]
 name = "filelock"
-version = "4.3.0"
+version = "4.2.1"
 description = "A platform independent file lock."
 optional = false
 python-versions = ">=3.11"
 groups = ["dev"]
 files = [
-    {file = "filelock-4.3.0-py3-none-any.whl", hash = "sha256:f933f39f7e01249a4a49b9abab30edc6d4b874624c3de5dd0b0d137aa8adb979"},
-    {file = "filelock-4.3.0.tar.gz", hash = "sha256:143407310acf479e82d88068e3b9a6486f45fb410c0ed8729fe7359eaabeb6f1"},
+    {file = "filelock-4.2.1-py3-none-any.whl", hash = "sha256:7be2662e9e826b9bba28afc0f843a123280d799a2ea44bb5d35ccec67905ae44"},
+    {file = "filelock-4.2.1.tar.gz", hash = "sha256:c4c937ccac2a813cee448e662a56366cfb374c0f8702e75f295c412cc1c5d5a3"},
 ]
 
 [[package]]
@@ -2894,14 +2894,14 @@ tango = ["pytango (>=9.3.6,<11.0.0)"]
 
 [[package]]
 name = "mxcubecore"
-version = "2.183.0"
+version = "2.184.0"
 description = "Core libraries for the MXCuBE application"
 optional = false
 python-versions = "<3.15,>=3.11"
 groups = ["main"]
 files = [
-    {file = "mxcubecore-2.183.0-py3-none-any.whl", hash = "sha256:05c7696d603c05efcebe8034cfb2c2f9d5d06f0634acdca96b570f12a12b71a6"},
-    {file = "mxcubecore-2.183.0.tar.gz", hash = "sha256:9ca299b695055c85834353d3392967cef616c72ef73ebf9a6f4e380547a724d9"},
+    {file = "mxcubecore-2.184.0-py3-none-any.whl", hash = "sha256:ab476885c78eaffcf4ccf3cb75a1f40ab534bd5f412c42680a4ec462cba942bb"},
+    {file = "mxcubecore-2.184.0.tar.gz", hash = "sha256:226c298b272e6a6a87420edf2c74dd3af287d00174a078cc7995d113d907c498"},
 ]
 
 [package.dependencies]
@@ -4343,7 +4343,7 @@ description = "C version of reader, parser and emitter for ruamel.yaml derived f
 optional = false
 python-versions = ">=3.9"
 groups = ["main"]
-markers = "platform_python_implementation == \"CPython\" and python_version < \"3.13\""
+markers = "python_version < \"3.13\" and platform_python_implementation == \"CPython\""
 files = [
     {file = "ruamel_yaml_clib-0.2.15-cp310-cp310-macosx_10_9_x86_64.whl", hash = "sha256:88eea8baf72f0ccf232c22124d122a7f26e8a24110a0273d9bcddcb0f7e1fa03"},
     {file = "ruamel_yaml_clib-0.2.15-cp310-cp310-macosx_11_0_arm64.whl", hash = "sha256:9b6f7d74d094d1f3a4e157278da97752f16ee230080ae331fcc219056ca54f77"},
