@@ -786,6 +786,11 @@ class SampleImage extends React.Component {
       sourceScale,
     } = this.props;
 
+    // Cleared, rebuilt and painted in this one task: fabric clears the pixels
+    // at once but would only paint the added objects on the next animation
+    // frame, so each redraw (each shape update while the queue runs) would
+    // show a frame without the overlay
+    this.canvas.renderOnAddRemove = false;
     this.drawCanvas(imageRatio, sourceScale);
     this.canvas.add(
       ...makeImageOverlay(
@@ -819,19 +824,29 @@ class SampleImage extends React.Component {
 
     const fabricSelectables = [...makeLines(lines, imageRatio)];
 
-    // Grids already defined (drawn)
-    Object.values(grids).forEach((gd) => {
-      let gridData = { ...gd };
+    // Grids already defined (drawn), the most faded first so that those at
+    // the current omega are on top (see the pinned grids of DrawGridPlugin)
+    Object.values(grids)
+      .sort((a, b) => (b.fade || 0) - (a.fade || 0))
+      .forEach((gd) => {
+        let gridData = { ...gd };
 
-      if (!this.props.busy && gridData.state !== 'HIDDEN') {
-        this.drawGridPlugin.setScale(imageRatio);
-        gridData = this.drawGridPlugin.setPixelsPerMM(pixelsPerMm, gridData);
-        fabricSelectables.push(
-          this.drawGridPlugin.shapeFromGridData(gridData, this.canvas)
-            .shapeGroup,
-        );
-      }
-    });
+        if (gridData.state !== 'HIDDEN') {
+          this.drawGridPlugin.setScale(imageRatio);
+          gridData = this.drawGridPlugin.setPixelsPerMM(pixelsPerMm, gridData);
+          const { shapeGroup } = this.drawGridPlugin.shapeFromGridData(
+            gridData,
+            this.canvas,
+          );
+          // While the queue runs the grids and their results are shown, but
+          // they cannot be selected
+          shapeGroup.set({
+            selectable: !this.props.busy,
+            evented: !this.props.busy,
+          });
+          fabricSelectables.push(shapeGroup);
+        }
+      });
 
     // Grid being defined (being drawn)
     if (this.drawGridPlugin.shapeGroup) {
@@ -871,7 +886,8 @@ class SampleImage extends React.Component {
     });
 
     this.canvas.setActiveObject(sel);
-    this.canvas.requestRenderAll();
+    this.canvas.renderOnAddRemove = true;
+    this.canvas.renderAll();
   }
 
   render() {
