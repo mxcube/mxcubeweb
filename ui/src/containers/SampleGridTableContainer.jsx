@@ -83,6 +83,21 @@ function getWorkflowMenuOptions(workflows, showWorkflowForm) {
   return workflowTasks;
 }
 
+function getGenericTasksOptions(defaultParameters, showForm) {
+  const genericTasks = [];
+  for (const task of Object.values(defaultParameters)) {
+    if (task.requires.includes('sample_list')) {
+      genericTasks.push({
+        text: task.name,
+        action: () => showForm(task),
+        key: `${task.name}`,
+      });
+    }
+  }
+
+  return genericTasks;
+}
+
 /**
  * Checks if the two DOMElements el1 and el2 overlap
  *
@@ -146,6 +161,7 @@ export default function SampleGridTableContainer(props) {
     showCharacterisationForm,
     showDataCollectionForm,
     showWorkflowForm,
+    showGenericTaskForm,
     inQueue,
     inQueueDeleteElseAddSamples,
     removeSelectedSamples,
@@ -834,6 +850,13 @@ export default function SampleGridTableContainer(props) {
           (wf) => (
             <Dropdown.Item onClick={wf.handleAction} key={wf.key}>
               {wf.text}
+            </Dropdown.Item>
+          ),
+        )}
+        {getGenericTasksOptions(defaultParameters, showGenericTaskForm).map(
+          (task) => (
+            <Dropdown.Item onClick={task.action} key={task.key}>
+              {task.text}
             </Dropdown.Item>
           ),
         )}
