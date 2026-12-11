@@ -1,0 +1,17 @@
+.colorBar {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.85em;
+}
+
+.gradient {
+  width: 10rem;
+  height: 0.75rem;
+  border-radius: 2px;
+}
+
+.colorLabel {
+  font-weight: bold;
+}

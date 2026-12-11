@@ -6,13 +6,7 @@ import {
   updateBeamlineHardwareObjectAttributeAction,
   updateBeamlineHardwareObjectValueAction,
 } from './actions/beamline';
-import {
-  addUserMessage,
-  newPlot,
-  plotData,
-  plotEnd,
-  setActionState,
-} from './actions/beamlineActions';
+import { addUserMessage, setActionState } from './actions/beamlineActions';
 import { showConnectionLostDialog, showErrorPanel } from './actions/general';
 import {
   setHarvesterState,
@@ -39,6 +33,11 @@ import {
 } from './actions/workflow';
 import { processChatMessageRecord } from './components/ChatComponent/chatMessages';
 import { CENTRING_METHOD } from './constants';
+import {
+  dataReceived,
+  logReceived,
+  sourceChanged,
+} from './reducers/dataPublisher';
 import { addLogRecord } from './reducers/logger';
 import { setStatus } from './reducers/queue';
 import { collapseItem, showResumeQueueDialog } from './reducers/queueGUI';
@@ -420,17 +419,16 @@ class ServerIO {
       dispatch(setCurrentPhase(data.phase));
     });
 
-    this.hwrSocket.on('new_plot', (plotInfo) => {
-      dispatch(newPlot(plotInfo));
+    this.hwrSocket.on('data_publisher_source', (desc) => {
+      dispatch(sourceChanged(desc));
     });
 
-    this.hwrSocket.on('plot_data', (data) => {
-      dispatch(plotData(data.id, data.data, false));
+    this.hwrSocket.on('data_publisher_data', (data) => {
+      dispatch(dataReceived(data));
     });
 
-    this.hwrSocket.on('plot_end', (data) => {
-      dispatch(plotData(data.id, data.data, true));
-      dispatch(plotEnd(data));
+    this.hwrSocket.on('data_publisher_log', (record) => {
+      dispatch(logReceived(record));
     });
 
     this.hwrSocket.on('harvester_state', (state) => {

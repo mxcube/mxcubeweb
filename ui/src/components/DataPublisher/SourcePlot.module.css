@@ -1,0 +1,27 @@
+.source {
+  margin-bottom: 1rem;
+}
+
+.header {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.title {
+  font-weight: bold;
+}
+
+.log {
+  max-height: 6rem;
+  overflow-y: auto;
+  font-size: 0.85em;
+}
+
+.warning {
+  color: var(--bs-warning-text-emphasis);
+}
+
+.error {
+  color: var(--bs-danger);
+}
