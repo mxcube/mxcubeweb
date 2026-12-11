@@ -53,6 +53,20 @@ export function isUnCollected(task: TaskState): boolean {
   return task.state === TASK_UNCOLLECTED;
 }
 
+/** Bootstrap colour variant of a task state */
+export function taskStateVariant(state: number): string {
+  if (state === TASK_RUNNING) {
+    return 'warning';
+  }
+  if (state === TASK_COLLECT_FAILED || state === TASK_COLLECT_WARNING) {
+    return 'danger';
+  }
+  if (state === TASK_COLLECTED) {
+    return 'success';
+  }
+  return 'primary';
+}
+
 export function twoStateActuatorIsActive(state: string | undefined): boolean {
   if (!state) {
     return false;

@@ -3,11 +3,10 @@ import React from 'react';
 import { Badge, OverlayTrigger, Popover } from 'react-bootstrap';
 
 import {
-  TASK_COLLECT_FAILED,
-  TASK_COLLECT_WARNING,
   TASK_COLLECTED,
   TASK_RUNNING,
   TASK_UNCOLLECTED,
+  taskStateVariant,
 } from '../../constants';
 import { DataCollectionResultSummary } from '../DataCollectionResult/DataCollectionResultSummary';
 import styles from './TaskItem.module.css';
@@ -113,23 +112,7 @@ export class TaskItem extends React.Component {
   }
 
   stateClass() {
-    const task = this.props.taskData;
-
-    let variant = 'primary';
-
-    if (task.state === TASK_RUNNING) {
-      variant = 'warning';
-    }
-    if (task.state === TASK_COLLECT_FAILED) {
-      variant = 'danger';
-    }
-    if (task.state === TASK_COLLECT_WARNING) {
-      variant = 'danger';
-    } else if (task.state === TASK_COLLECTED) {
-      variant = 'success';
-    }
-
-    return variant;
+    return taskStateVariant(this.props.taskData.state);
   }
 
   taskItemOnClick() {
