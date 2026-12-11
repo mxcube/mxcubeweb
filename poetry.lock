@@ -2894,14 +2894,14 @@ tango = ["pytango (>=9.3.6,<11.0.0)"]
 
 [[package]]
 name = "mxcubecore"
-version = "2.168.0"
+version = "2.184.0"
 description = "Core libraries for the MXCuBE application"
 optional = false
 python-versions = "<3.15,>=3.11"
 groups = ["main"]
 files = [
-    {file = "mxcubecore-2.168.0-py3-none-any.whl", hash = "sha256:26a8eb78dd7ff32c451a1a6f563070283c6deb87f9300b2f889766a420a47a3b"},
-    {file = "mxcubecore-2.168.0.tar.gz", hash = "sha256:a64b281bf8be57ee164127264d6bffa00856f073672c7f3dfeceb0639d6b8b73"},
+    {file = "mxcubecore-2.184.0-py3-none-any.whl", hash = "sha256:ab476885c78eaffcf4ccf3cb75a1f40ab534bd5f412c42680a4ec462cba942bb"},
+    {file = "mxcubecore-2.184.0.tar.gz", hash = "sha256:226c298b272e6a6a87420edf2c74dd3af287d00174a078cc7995d113d907c498"},
 ]
 
 [package.dependencies]
@@ -2917,6 +2917,7 @@ lxml = ">=6.1.0,<7.0.0"
 matplotlib = ">=3.6.2,<4.0.0"
 mxcube-video-streamer = ">=1.11.0,<2.0.0"
 numpy = ">=1.26.0,<3.0.0"
+paho-mqtt = ">=2.1.0,<3.0.0"
 Pillow = ">=13.0.0,<14.0.0"
 psutil = ">=5.9.4,<6.0.0"
 py4j = "0.10.9.9"
@@ -2924,6 +2925,7 @@ pydantic = ">=2.14,<3.0.0"
 PyDispatcher = ">=2.0.6,<3.0.0"
 pytango = ">=9.4.1,<11"
 python-ldap = ">=3.4.5,<4.0.0"
+redis = ">=4.6.0,<8.0.0"
 requests = ">=2.33.0,<3.0.0"
 "ruamel.yaml" = ">=0.17.21,<0.18.0"
 scipy = ">=1.9.3,<2.0.0"
@@ -2931,6 +2933,7 @@ suds-py3 = "1.4.5.0"
 typing-extensions = ">=4.3.0,<5.0.0"
 
 [package.extras]
+murko = ["pyzmq (>=26.0.0,<28.0.0)"]
 pyicat-plus = ["pyicat-plus (==3.0.2)"]
 
 [[package]]
@@ -3181,6 +3184,21 @@ files = [
     {file = "packaging-26.4-py3-none-any.whl", hash = "sha256:81383611a09c1bc0b08b76e0fd5829d7c6824c65b27a6aee339da133f4233ea2"},
     {file = "packaging-26.4.tar.gz", hash = "sha256:c4b671c41ddb9bf26e543c37723610d28fb6bf7affc4da17cf048d419d2c062a"},
 ]
+
+[[package]]
+name = "paho-mqtt"
+version = "2.2.0"
+description = "MQTT version 5.0/3.1.1 client class"
+optional = false
+python-versions = ">=3.9"
+groups = ["main"]
+files = [
+    {file = "paho_mqtt-2.2.0-py3-none-any.whl", hash = "sha256:3243630f7c2b05f71d1de8c6f59865eb04d3a59ae8c866e92377faed6753db4d"},
+    {file = "paho_mqtt-2.2.0.tar.gz", hash = "sha256:bcf706f03f1f49e0fc3ae166dc7b67ee35463496f8bdfd7c9c36181f6ba635c9"},
+]
+
+[package.extras]
+proxy = ["pysocks"]
 
 [[package]]
 name = "pillow"
@@ -4325,7 +4343,7 @@ description = "C version of reader, parser and emitter for ruamel.yaml derived f
 optional = false
 python-versions = ">=3.9"
 groups = ["main"]
-markers = "platform_python_implementation == \"CPython\" and python_version < \"3.13\""
+markers = "python_version < \"3.13\" and platform_python_implementation == \"CPython\""
 files = [
     {file = "ruamel_yaml_clib-0.2.15-cp310-cp310-macosx_10_9_x86_64.whl", hash = "sha256:88eea8baf72f0ccf232c22124d122a7f26e8a24110a0273d9bcddcb0f7e1fa03"},
     {file = "ruamel_yaml_clib-0.2.15-cp310-cp310-macosx_11_0_arm64.whl", hash = "sha256:9b6f7d74d094d1f3a4e157278da97752f16ee230080ae331fcc219056ca54f77"},
@@ -5643,4 +5661,4 @@ graylog = ["graypy"]
 [metadata]
 lock-version = "2.1"
 python-versions = ">=3.11,<3.15"
-content-hash = "960c170907a52d887f62e2934308cfbf57dc8ff22fa6af763093e3b93ca1be4e"
+content-hash = "d6823465c8b4b1c37979c6bebbd73af01e9ddde44dac92e17018f92c460f5a30"

@@ -113,6 +113,10 @@ export default function SampleListViewContainer() {
     displayTaskForm('Workflow', wf);
   }
 
+  function showGenericTaskForm(task) {
+    displayTaskForm('Generic', { name: task.name, type: task.queue_entry });
+  }
+
   function getCellFilterOptions() {
     let options = [];
 
@@ -873,6 +877,7 @@ export default function SampleListViewContainer() {
             showCharacterisationForm={showCharacterisationForm}
             showDataCollectionForm={showDataCollectionForm}
             showWorkflowForm={showWorkflowForm}
+            showGenericTaskForm={showGenericTaskForm}
             inQueue={inQueue}
             inQueueDeleteElseAddSamples={inQueueDeleteElseAddSamples}
             removeSamplesFromQueue={removeSamplesFromQueue}

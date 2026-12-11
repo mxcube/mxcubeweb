@@ -1,6 +1,6 @@
 [project]
 name = "mxcubeweb"
-version = "4.814.0"
+version = "4.820.0"
 license = "LGPL-3.0-or-later"
 description = "MXCuBE Web user interface"
 authors = [
@@ -33,7 +33,7 @@ dependencies = [
     "Flask-SocketIO>=5.3.6,<6.0.0",
     "gevent>=24.10.1,<27.0.0",
     "markupsafe>=3.0.0,<4.0.0",
-    "mxcubecore>=2.168.0",
+    "mxcubecore>=2.183.0",
     "pydantic>=2.14,<3.0.0",
     "pytz>=2022.6,<2023.0",
     "requests>=2.33.0,<3.0.0",
