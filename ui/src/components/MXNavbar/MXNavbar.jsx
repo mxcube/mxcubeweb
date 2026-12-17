@@ -51,7 +51,7 @@ function MXNavbar() {
         <Navbar.Brand as="h1" className={styles.brand}>
           MXCuBE-Web <span className={styles.brandSub}>({mode})</span>
           {modeDescription ? (
-            <span className={styles.brandSub}> {modeDescription}</span>
+            <br><span className={styles.brandSub}> {modeDescription}</span>
           ) : null}
         </Navbar.Brand>
         <Navbar.Toggle
