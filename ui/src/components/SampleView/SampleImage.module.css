@@ -43,6 +43,7 @@
   opacity: 1;
   font-weight: bold;
   white-space: pre-line;
+  pointer-events: none;
 }
 
 .videoCanvasWrapper {
