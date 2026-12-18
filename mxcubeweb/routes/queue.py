@@ -159,7 +159,7 @@ def init_route(app, server, url_prefix):  # noqa: C901
         tasks = request.get_json()
 
         queue = app.queue.queue_add_item(tasks)
-        sample_list = app.lims.sample_list_get(current_queue=queue)
+        sample_list = app.queue.sample_list(queue)
 
         resp = jsonify(
             {

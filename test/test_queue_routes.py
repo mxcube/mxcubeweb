@@ -63,6 +63,52 @@ def test_warning_entry_status_reported_as_warning_not_uncollected(client):
     assert task["state"] == WARNING
 
 
+def test_task_state_reports_the_run_times(client):
+    """The task signal carries the start and end time of the entry's run."""
+    resp = client.get("/mxcube/api/v0.1/queue/")
+    node_id = json.loads(resp.data)["1:05"]["tasks"][0]["queueID"]
+
+    _model, entry = mxcube.queue.get_entry(node_id)
+    task_state = mxcube.queue.get_task_state(entry)
+
+    assert (task_state["startedAt"], task_state["endedAt"]) == (None, None)
+
+    entry.started_at, entry.ended_at = 10.0, 12.5
+    task_state = mxcube.queue.get_task_state(entry)
+
+    assert (task_state["startedAt"], task_state["endedAt"]) == (10.0, 12.5)
+    assert task_state["elapsed"] == 2.5
+
+
+def test_elapsed_is_measured_on_the_server(client, monkeypatch):
+    """A running task's elapsed time comes from the server's clock, in the
+    task signal and in the sample list, and stays out of the stored list."""
+    resp = client.get("/mxcube/api/v0.1/queue/")
+    node_id = json.loads(resp.data)["1:05"]["tasks"][0]["queueID"]
+
+    _model, entry = mxcube.queue.get_entry(node_id)
+    entry.started_at, entry.ended_at = time.time() - 60, None
+
+    assert 60 <= mxcube.queue.get_task_state(entry)["elapsed"] < 70
+
+    stored = {
+        "sampleList": {
+            "1:05": {"tasks": [{"startedAt": time.time() - 60, "endedAt": None}]},
+            "1:06": {"tasks": [{"startedAt": 10.0, "endedAt": 12.5}, {}]},
+        },
+        "sampleOrder": ["1:05", "1:06"],
+    }
+    monkeypatch.setattr(
+        mxcube.lims, "sample_list_get", lambda current_queue=None: stored
+    )
+    sample_list = mxcube.queue.sample_list({})["sampleList"]
+
+    assert 60 <= sample_list["1:05"]["tasks"][0]["elapsed"] < 70
+    assert sample_list["1:06"]["tasks"][0]["elapsed"] == 2.5
+    assert "elapsed" not in sample_list["1:06"]["tasks"][1]
+    assert "elapsed" not in stored["sampleList"]["1:05"]["tasks"][0]
+
+
 def test_node_to_dict_returns_the_node_itself(client):
     """node_to_dict(node) is the unambiguous replacement for the old
     queue_to_dict([node]) trick (JSON_FORMAT.md known issue #2) - it must
