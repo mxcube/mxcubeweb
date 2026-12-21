@@ -2894,14 +2894,14 @@ tango = ["pytango (>=9.3.6,<11.0.0)"]
 
 [[package]]
 name = "mxcubecore"
-version = "2.184.0"
+version = "2.194.0"
 description = "Core libraries for the MXCuBE application"
 optional = false
 python-versions = "<3.15,>=3.11"
 groups = ["main"]
 files = [
-    {file = "mxcubecore-2.184.0-py3-none-any.whl", hash = "sha256:ab476885c78eaffcf4ccf3cb75a1f40ab534bd5f412c42680a4ec462cba942bb"},
-    {file = "mxcubecore-2.184.0.tar.gz", hash = "sha256:226c298b272e6a6a87420edf2c74dd3af287d00174a078cc7995d113d907c498"},
+    {file = "mxcubecore-2.194.0-py3-none-any.whl", hash = "sha256:f03e0f45e72d0e3fa827ab2cb956a5c583d9618f8509a43760c3d69b6d137566"},
+    {file = "mxcubecore-2.194.0.tar.gz", hash = "sha256:774a1a94d1bf6ebd8bc1e525c1bdb50467d9619dbba42662d1d95ed403c4d132"},
 ]
 
 [package.dependencies]
